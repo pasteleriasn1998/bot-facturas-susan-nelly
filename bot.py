@@ -7,8 +7,17 @@ TOKEN = os.getenv("TELEGRAM_TOKEN")
 
 async def recibir_factura(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.message.photo:
+        foto = update.message.photo[-1]
+        archivo = await foto.get_file()
+
+        ruta = "factura.jpg"
+        await archivo.download_to_drive(ruta)
+
+        with open("facturas.txt", "a", encoding="utf-8") as f:
+            f.write("Nueva factura recibida\n")
+
         await update.message.reply_text(
-            "✅ Factura recibida. Estoy procesando la imagen..."
+            "✅ Factura guardada correctamente."
         )
     else:
         await update.message.reply_text(
@@ -17,10 +26,7 @@ async def recibir_factura(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def main():
     app = Application.builder().token(TOKEN).build()
-
-    app.add_handler(
-        MessageHandler(filters.ALL, recibir_factura)
-    )
+    app.add_handler(MessageHandler(filters.ALL, recibir_factura))
 
     print("Bot iniciado...")
 
@@ -28,7 +34,6 @@ async def main():
     await app.start()
     await app.updater.start_polling()
 
-    # Mantener vivo el bot
     while True:
         await asyncio.sleep(3600)
 
